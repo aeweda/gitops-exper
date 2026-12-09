@@ -1,0 +1,59 @@
+# The local cluster (`make cluster`): one k3s server and one agent per
+# environment, labeled and (prod) tainted at creation.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: gitops-lab
+servers: 1
+agents: 3
+
+kubeAPI:
+  # Bound to loopback only: the lab is never reachable from the network.
+  host: 127.0.0.1
+  hostIP: 127.0.0.1
+  hostPort: "6550"
+
+ports:
+  # Traefik via k3d's load balancer. Not the prod agent: k3s's svclb pods
+  # don't tolerate its taint, so nothing listens there.
+  - port: 127.0.0.1:80:80
+    nodeFilters: [server:*:proxy, agent:0:proxy, agent:1:proxy]
+  - port: 127.0.0.1:443:443
+    nodeFilters: [server:*:proxy, agent:0:proxy, agent:1:proxy]
+
+# Nodes pull the private images themselves (like OpenShift's global pull secret).
+# k3d fills these variables from its environment; `make cluster` sets them from
+# ~/.config/gitops-lab/ghcr-pull.token, so the token is never in Git.
+registries:
+  config: |
+    configs:
+      ghcr.io:
+        auth:
+          username: ${GHCR_USERNAME}
+          password: ${GHCR_TOKEN}
+
+options:
+  k3d:
+    wait: true
+    timeout: 300s
+  k3s:
+    # Traefik, metrics-server and the NetworkPolicy controller stay on (k3s defaults).
+    nodeLabels:
+      - label: lab.smartcube.io/env=staging
+        nodeFilters: [agent:0]
+      - label: lab.smartcube.io/env=uat
+        nodeFilters: [agent:1]
+      - label: lab.smartcube.io/env=prod
+        nodeFilters: [agent:2]
+    extraArgs:
+      - arg: --node-taint=lab.smartcube.io/env=prod:NoSchedule
+        nodeFilters: [agent:2]
+      # Encrypt Secrets at rest, not just base64.
+      - arg: --secrets-encryption
+        nodeFilters: [server:*]
+  runtime:
+    # 8 GiB per agent, so quotas and scheduling hit real limits.
+    agentsMemory: 8g
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

@@ -1,0 +1,21 @@
+# Staging workloads: this repo only, the staging namespace only. Quota, limits and
+# network policies are blacklisted here, so staging cannot loosen its own guardrails.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: staging
+spec:
+  description: Staging workloads.
+  sourceRepos:
+    - https://github.com/aeweda/gitops-exper.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: staging
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+    - group: networking.k8s.io
+      kind: NetworkPolicy

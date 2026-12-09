@@ -1,0 +1,45 @@
+# The label lets routes attach to the Gateway; Pod Security enforces "restricted".
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    lab.smartcube.io/env: prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+# Total budget, the model's 4 CPU / 2Gi of requests included (3 pods, plus one
+# during a rollout). No LoadBalancer or NodePort Services: traffic enters via the Gateway.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: guardrails
+spec:
+  hard:
+    requests.cpu: "8"
+    requests.memory: 7Gi
+    limits.cpu: "16"
+    limits.memory: 12Gi
+    pods: "34"
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+---
+# Defaults for containers that set no resources, and the per-container maximum.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-defaults
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      default:
+        cpu: 500m
+        memory: 512Mi
+      max:
+        cpu: "2"
+        memory: 2Gi

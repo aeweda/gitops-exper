@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="700" viewBox="0 0 1400 700"><defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.08"/></filter><marker id="m7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="m94a3b8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect width="1400" height="700" rx="18" fill="#ffffff"/><text x="40" y="50" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">Inside one environment</text>
+<text x="40" y="76" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#64748b" text-anchor="start">Requests, the job queue, the model and autoscaling. The namespace denies all traffic; each solid arrow is a NetworkPolicy that allows it.</text>
+<rect x="40" y="300" width="140" height="64" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="47" y="310" width="4" height="44" rx="2" fill="#334155"/>
+<text x="62" y="329.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Browser</text>
+<text x="62" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">HTTPS</text>
+<rect x="215" y="300" width="170" height="64" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="222" y="310" width="4" height="44" rx="2" fill="#7c3aed"/>
+<text x="237" y="329.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Traefik Gateway</text>
+<text x="237" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">kube-system · lab CA</text>
+<rect x="420" y="110" width="740" height="500" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="438" y="136" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#475569" text-anchor="start" letter-spacing="1.2">NAMESPACE &lt;ENV&gt; · PSA RESTRICTED · DEFAULT-DENY</text>
+<rect x="450" y="300" width="170" height="64" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="457" y="310" width="4" height="44" rx="2" fill="#2563eb"/>
+<text x="472" y="329.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">web</text>
+<text x="472" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">page + /api proxy</text>
+<rect x="670" y="300" width="170" height="64" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="677" y="310" width="4" height="44" rx="2" fill="#2563eb"/>
+<text x="692" y="329.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">api</text>
+<text x="692" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">jobs · streamed chat</text>
+<rect x="910" y="150" width="220" height="64" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="917" y="160" width="4" height="44" rx="2" fill="#2563eb"/>
+<text x="932" y="171.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">worker</text>
+<text x="932" y="189.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">hashes jobs, retries,</text>
+<text x="932" y="205.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">dead-letters</text>
+<rect x="910" y="300" width="220" height="64" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="917" y="310" width="4" height="44" rx="2" fill="#2563eb"/>
+<text x="932" y="329.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">valkey</text>
+<text x="932" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">stream &quot;jobs&quot;, in memory</text>
+<rect x="910" y="450" width="220" height="64" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="917" y="460" width="4" height="44" rx="2" fill="#2563eb"/>
+<text x="932" y="479.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">model (KServe)</text>
+<text x="932" y="497.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">llama.cpp · Qwen2.5 0.5B</text>
+<rect x="1200" y="150" width="170" height="64" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="1207" y="160" width="4" height="44" rx="2" fill="#7c3aed"/>
+<text x="1222" y="179.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">KEDA</text>
+<text x="1222" y="197.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">keda namespace</text>
+<rect x="1200" y="560" width="170" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="1207" y="570" width="4" height="36" rx="2" fill="#334155"/>
+<text x="1222" y="585.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Hugging Face</text>
+<text x="1222" y="603.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">model file, by commit</text>
+<path d="M180,332 L213,332" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M385,332 L448,332" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="416" y="324" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">:8080</text>
+<path d="M620,332 L668,332" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="644" y="324" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">:8080</text>
+<path d="M840,332 L908,332" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="874" y="324" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">XADD :6379</text>
+<path d="M1020,214 L1020,298" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="1028" y="262" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="start" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">XREADGROUP :6379</text>
+<path d="M755,364 L755,482 L908,482" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="765" y="474" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="start" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">/chat → :8080 (SSE)</text>
+<path d="M1020,514 L1020,588 L1198,588" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="1030" y="580" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="start" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" paint-order="stroke">download at pod start :443</text>
+<path d="M1240,214 L1240,332 L1132,332" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="1248" y="280" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">reads backlog :6379</text>
+<path d="M1200,182 L1132,182" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#m7c3aed)"/>
+<path d="M1355,214 L1355,482 L1132,482" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#m7c3aed)"/>
+<text x="1166" y="202" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">scales 0–N</text>
+<text x="1347" y="400" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="end">scales 1–3</text>
+<text x="1347" y="416" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="end">on CPU</text>
+<path d="M40,650 L80,650" stroke="#94a3b8" stroke-width="1.8"/>
+<text x="90" y="654" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">network flow, allowed by a NetworkPolicy</text>
+<path d="M370,650 L410,650" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="420" y="654" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">scaling decision (KEDA, through a Kubernetes HPA)</text>
+<text x="760" y="654" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">Every pod may also query kube-dns. Nothing else gets in or out.</text></svg>

@@ -1,0 +1,32 @@
+# Argo CD manages its own install (install/), so upgrading it is a normal commit.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/aeweda/gitops-exper.git
+    targetRevision: main
+    path: gitops/argocd/install
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      # Never prune: a mistake in Git must not delete Argo CD's own parts.
+      prune: false
+      selfHeal: true
+    syncOptions:
+      # The CRDs are too large for client-side apply's annotation.
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    # Bootstrap writes the passwords and Argo CD its server key into this Secret.
+    - kind: Secret
+      name: argocd-secret
+      jsonPointers:
+        - /data

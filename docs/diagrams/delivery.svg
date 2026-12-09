@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="610" viewBox="0 0 1280 610"><defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.08"/></filter><marker id="m94a3b8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect width="1280" height="610" rx="18" fill="#ffffff"/><text x="40" y="50" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">Release and promotion</text>
+<text x="40" y="76" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#64748b" text-anchor="start">Development ends at the registry; deployment starts from Git. Every promotion is a commit that Argo CD then syncs.</text>
+<rect x="40" y="100" width="1200" height="170" rx="16" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="1222" y="126" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#059669" text-anchor="end" letter-spacing="1.2">DEVELOPMENT · GITHUB ACTIONS, ON A RELEASE TAG</text>
+<rect x="61" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="68" y="160" width="4" height="64" rx="2" fill="#334155"/>
+<text x="83" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Release tag</text>
+<text x="83" y="199.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">git tag 1.3.0</text>
+<text x="83" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">on a commit in main</text>
+<rect x="259" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="266" y="160" width="4" height="64" rx="2" fill="#059669"/>
+<text x="281" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Test</text>
+<text x="281" y="199.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">go vet, go test -race</text>
+<text x="281" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">smoke test, random UID</text>
+<path d="M229,192 L257,192" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="457" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="464" y="160" width="4" height="64" rx="2" fill="#059669"/>
+<text x="479" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Build</text>
+<text x="479" y="199.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">amd64 + arm64</text>
+<text x="479" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">static Go on distroless</text>
+<path d="M427,192 L455,192" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="655" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="662" y="160" width="4" height="64" rx="2" fill="#059669"/>
+<text x="677" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Scan</text>
+<text x="677" y="199.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">Trivy: fails on fixable</text>
+<text x="677" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">HIGH or CRITICAL</text>
+<path d="M625,192 L653,192" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="853" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="860" y="160" width="4" height="64" rx="2" fill="#059669"/>
+<text x="875" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Sign</text>
+<text x="875" y="199.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">cosign keyless (OIDC)</text>
+<text x="875" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">SBOM as an attestation</text>
+<path d="M823,192 L851,192" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="1051" y="150" width="168" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="1058" y="160" width="4" height="64" rx="2" fill="#334155"/>
+<text x="1073" y="181.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">GHCR</text>
+<text x="1073" y="199.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">web, api, worker</text>
+<text x="1073" y="215.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">tagged 1.3.0</text>
+<path d="M1021,192 L1049,192" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M1135,234 L1135,300 L156,300 L156,368" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="645" y="294" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Kargo discovers the new version</text>
+<rect x="40" y="320" width="1200" height="262" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1222" y="346" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155" text-anchor="end" letter-spacing="1.2">DEPLOYMENT · KARGO + ARGO CD</text>
+<rect x="61" y="370" width="190" height="80" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="68" y="380" width="4" height="60" rx="2" fill="#7c3aed"/>
+<text x="83" y="399.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Warehouse</text>
+<text x="83" y="417.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">watches GHCR (SemVer)</text>
+<text x="83" y="433.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">needs all 3 tags equal</text>
+<rect x="291" y="370" width="150" height="80" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="298" y="380" width="4" height="60" rx="2" fill="#7c3aed"/>
+<text x="313" y="399.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Freight</text>
+<text x="313" y="417.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">1.3.0</text>
+<text x="313" y="433.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">3 images by digest</text>
+<path d="M251,410 L289,410" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M441,410 L479,410" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="481" y="370" width="220" height="80" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="488" y="380" width="4" height="60" rx="2" fill="#2563eb"/>
+<text x="503" y="407.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Stage staging</text>
+<text x="503" y="425.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">promoted automatically</text>
+<path d="M591,450 L591,478" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="481" y="480" width="220" height="80" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+<text x="495" y="503" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#2563eb" text-anchor="start">environments/staging/images</text>
+<text x="495" y="522" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Kargo commits tag + digest</text>
+<text x="495" y="540" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD syncs staging</text>
+<rect x="741" y="370" width="220" height="80" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="748" y="380" width="4" height="60" rx="2" fill="#d97706"/>
+<text x="763" y="399.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Stage uat</text>
+<text x="763" y="417.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">promoted by a person,</text>
+<text x="763" y="433.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">only after staging</text>
+<path d="M701,410 L739,410" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M851,450 L851,478" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="741" y="480" width="220" height="80" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+<text x="755" y="503" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="start">environments/uat/images</text>
+<text x="755" y="522" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Kargo commits tag + digest</text>
+<text x="755" y="540" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD syncs uat</text>
+<rect x="1001" y="370" width="220" height="80" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="1008" y="380" width="4" height="60" rx="2" fill="#dc2626"/>
+<text x="1023" y="399.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#0f172a" text-anchor="start">Stage prod</text>
+<text x="1023" y="417.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">promoted by a person,</text>
+<text x="1023" y="433.0" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">only after UAT</text>
+<path d="M961,410 L999,410" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M1111,450 L1111,478" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<rect x="1001" y="480" width="220" height="80" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.2"/>
+<text x="1015" y="503" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#dc2626" text-anchor="start">environments/prod/images</text>
+<text x="1015" y="522" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Kargo commits tag + digest</text>
+<text x="1015" y="540" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">Argo CD syncs prod: the only</text>
+<text x="1015" y="556" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#0f172a" text-anchor="start">way prod changes (deny window)</text>
+<text x="61" y="494" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">Freight is one release: the three images,</text>
+<text x="61" y="512" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">pinned by digest. It moves as a unit, and</text>
+<text x="61" y="530" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">a Stage only accepts Freight that passed</text>
+<text x="61" y="548" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="start">the Stage before it.</text></svg>

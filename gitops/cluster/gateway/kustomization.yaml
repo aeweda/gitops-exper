@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - traefik-gateway-provider.yaml
+  - gatewayclass.yaml
+  - lab-ca.yaml
+  - gateway.yaml

@@ -1,0 +1,148 @@
+# The services and the model, placed and sized for prod. Guardrails live in namespace/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - ../../services/web
+  - ../../services/api
+  - ../../services/worker
+  - ../../services/valkey
+  - ../../services/model
+  - hpa.yaml
+  - pdb.yaml
+
+# Image versions: written by Kargo on every promotion.
+components:
+  - images
+
+configMapGenerator:
+  # worker.env overrides the base's config.env.
+  - name: worker-config
+    behavior: merge
+    envs:
+      - worker.env
+
+patches:
+  # KEDA reaches Valkey from its own namespace, so it needs the full address.
+  - target:
+      kind: ScaledObject
+      name: worker
+    patch: |-
+      - op: add
+        path: /spec/triggers/0/metadata/address
+        value: valkey.prod.svc.cluster.local:6379
+      - op: replace
+        path: /spec/minReplicaCount
+        value: 1
+      - op: replace
+        path: /spec/maxReplicaCount
+        value: 10
+  # Every pod on prod's node, at lab-prod priority, tolerating its taint.
+  - target:
+      kind: Deployment
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: any
+      spec:
+        template:
+          spec:
+            nodeSelector:
+              lab.smartcube.io/env: prod
+            priorityClassName: lab-prod
+            tolerations:
+              - key: lab.smartcube.io/env
+                operator: Equal
+                value: prod
+                effect: NoSchedule
+  # The model's pods too: KServe builds their Deployment from the InferenceService.
+  - target:
+      kind: InferenceService
+    patch: |-
+      apiVersion: serving.kserve.io/v1beta1
+      kind: InferenceService
+      metadata:
+        name: any
+      spec:
+        predictor:
+          nodeSelector:
+            lab.smartcube.io/env: prod
+          priorityClassName: lab-prod
+          tolerations:
+            - key: lab.smartcube.io/env
+              operator: Equal
+              value: prod
+              effect: NoSchedule
+  # web: replicas from hpa.yaml.
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web
+      spec:
+        template:
+          spec:
+            containers:
+              - name: web
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 300m
+                    memory: 128Mi
+  # api: replicas from hpa.yaml; requests = limits (Guaranteed QoS).
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: api
+      spec:
+        template:
+          spec:
+            containers:
+              - name: api
+                resources:
+                  requests:
+                    cpu: 250m
+                    memory: 256Mi
+                  limits:
+                    cpu: 250m
+                    memory: 256Mi
+  # worker: replicas from KEDA (bounds above).
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: worker
+      spec:
+        template:
+          spec:
+            containers:
+              - name: worker
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 250m
+                    memory: 256Mi
+  # valkey: one replica (from the base).
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: valkey
+      spec:
+        template:
+          spec:
+            containers:
+              - name: valkey
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 250m
+                    memory: 256Mi

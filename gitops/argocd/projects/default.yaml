@@ -1,0 +1,12 @@
+# Argo CD's built-in project, emptied: an Application that forgets to name a
+# project can deploy nothing.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+spec:
+  description: Unused. Every Application names a real project.
+  sourceRepos: []
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist: []

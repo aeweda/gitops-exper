@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gitops-lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body data-env="unknown">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <span class="name">gitops-lab</span>
+      <span class="env-badge" id="env">loading…</span>
+    </div>
+    <div class="versions">
+      <span>web <code id="web-version">…</code></span>
+      <span>api <code id="api-version">…</code></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card chat" aria-labelledby="chat-title">
+      <div class="card-head">
+        <div>
+          <h2 id="chat-title">Chat</h2>
+          <p class="sub">Qwen2.5 0.5B on CPU, served by KServe in this environment. KEDA adds model pods while they are busy.</p>
+        </div>
+        <button type="button" class="ghost" id="chat-reset">New chat</button>
+      </div>
+
+      <div class="chat-log" id="chat-log" aria-live="polite">
+        <div class="empty" id="chat-empty">
+          <p>Ask the model something. Try:</p>
+          <div class="chips">
+            <button type="button" class="chip">What is GitOps?</button>
+            <button type="button" class="chip">Explain Kubernetes namespaces in two sentences.</button>
+            <button type="button" class="chip">Write a haiku about YAML.</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <label for="chat-input" class="visually-hidden">Message</label>
+        <textarea id="chat-input" name="message" rows="1" required maxlength="2000" placeholder="Message the model (Enter to send, Shift+Enter for a new line)"></textarea>
+        <button type="submit" id="chat-send">Send</button>
+      </form>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-labelledby="status-title">
+        <h2 id="status-title">Status</h2>
+        <dl class="status">
+          <dt>Environment</dt><dd id="api-env">…</dd>
+          <dt>api ready</dt><dd><span class="dot" id="api-ready-dot"></span><span id="api-ready">…</span></dd>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Job queue</h2>
+        <p class="sub">The api adds a job to a Valkey stream, and a worker records a SHA-256 of the text. Failed attempts are retried, then dead-lettered.</p>
+        <form class="job-form" id="job-form">
+          <label for="job-input" class="visually-hidden">Text</label>
+          <input id="job-input" name="input" required maxlength="1000" autocomplete="off" placeholder="Text to hash">
+          <button type="submit">Queue</button>
+        </form>
+        <ul class="jobs" id="jobs"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

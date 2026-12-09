@@ -1,0 +1,25 @@
+# Staging rendered into `uidtest` under OpenShift-style UIDs (test-arbitrary-uid.sh).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: uidtest
+resources:
+  - ../../gitops/environments/common
+  - ../../gitops/environments/staging
+components:
+  - uid
+patches:
+  # Without KEDA, which would scale this copy of the worker on staging's queue.
+  - target:
+      kind: ScaledObject
+    patch: |-
+      $patch: delete
+      apiVersion: keda.sh/v1alpha1
+      kind: ScaledObject
+      metadata:
+        name: any
+configMapGenerator:
+  # No deliberate failures: the test's one job must finish first time.
+  - name: worker-config
+    behavior: merge
+    literals:
+      - FAIL_RATE=0

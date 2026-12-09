@@ -1,0 +1,87 @@
+# Two Applications per environment:
+#   namespace-<env>  the namespace and its guardrails (platform project, so the
+#                    environment can't loosen them); always syncs on its own
+#   <env>            the four services (the environment's project); prod's only
+#                    syncs when Kargo promotes
+# <env> retries until its namespace exists. Wave 3, after the add-ons.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: environments
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  syncPolicy:
+    # Deleting an Application never deletes its workloads.
+    preserveResourcesOnDeletion: true
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                # autoscaled: replicas owned by an HPA or KEDA, ignored by Argo CD.
+                - env: staging
+                  autoSync: true
+                  autoscaled: [worker]
+                - env: uat
+                  autoSync: true
+                  autoscaled: [worker]
+                - env: prod
+                  autoSync: false
+                  autoscaled: [web, api, worker]
+          - list:
+              elements:
+                - part: namespace # the namespace and its guardrails
+                - part: workloads # the services
+  template:
+    metadata:
+      name: '{{ if eq .part "namespace" }}namespace-{{ end }}{{ .env }}'
+      labels:
+        lab.smartcube.io/env: "{{ .env }}"
+        lab.smartcube.io/part: "{{ .part }}"
+    spec:
+      project: '{{ if eq .part "namespace" }}platform{{ else }}{{ .env }}{{ end }}'
+      source:
+        repoURL: https://github.com/aeweda/gitops-exper.git
+        targetRevision: main
+        path: 'gitops/environments/{{ .env }}{{ if eq .part "namespace" }}/namespace{{ end }}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .env }}"
+  # Booleans and lists can't be templated as strings, so they're patched in.
+  templatePatch: |
+    {{- if eq .part "workloads" }}
+    metadata:
+      annotations:
+        kargo.akuity.io/authorized-stage: "gitops-lab:{{ .env }}"
+    {{- end }}
+    spec:
+      syncPolicy:
+        {{- if or .autoSync (eq .part "namespace") }}
+        automated:
+          prune: true
+          selfHeal: true
+        {{- end }}
+        syncOptions:
+          # Only namespace-<env> creates the namespace.
+          - CreateNamespace=false
+          - RespectIgnoreDifferences=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+      {{- if eq .part "workloads" }}
+      ignoreDifferences:
+        {{- range .autoscaled }}
+        - group: apps
+          kind: Deployment
+          name: {{ . }}
+          jsonPointers:
+            - /spec/replicas
+        {{- end }}
+      {{- end }}

@@ -1,0 +1,54 @@
+# Each Stage only accepts Freight that passed the one before.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: gitops-lab
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: releases
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: uat
+  namespace: gitops-lab
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: releases
+      sources:
+        stages: [staging]
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: gitops-lab
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: releases
+      sources:
+        stages: [uat]
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote

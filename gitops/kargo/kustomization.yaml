@@ -1,0 +1,9 @@
+# The promotion pipeline: releases (Warehouse) -> staging -> uat -> prod.
+# No `namespace:` here: kustomize would put it on the cluster-scoped Project too.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - project.yaml
+  - warehouse.yaml
+  - promotion.yaml
+  - stages.yaml

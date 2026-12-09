@@ -1,0 +1,19 @@
+# The one Application applied by hand (make bootstrap); everything else follows from it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/aeweda/gitops-exper.git
+    targetRevision: main
+    path: gitops/cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

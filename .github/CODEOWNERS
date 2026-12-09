@@ -1,0 +1,7 @@
+# Pull requests touching these paths need the release manager's review.
+# Kargo's promotion commits skip it; promotion rights in Kargo gate those.
+
+/gitops/environments/prod/   @aeweda
+/gitops/kargo/               @aeweda
+/gitops/argocd/              @aeweda
+/.github/                    @aeweda

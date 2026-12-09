@@ -1,0 +1,32 @@
+# Every pod as OpenShift's restricted-v2 runs it: a random high UID, group 0.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: any
+      spec:
+        template:
+          spec:
+            securityContext:
+              runAsUser: 1000690000
+              runAsGroup: 0
+              fsGroup: 1000690000
+  # The model: KServe builds its Deployment from the InferenceService.
+  - target:
+      kind: InferenceService
+    patch: |-
+      apiVersion: serving.kserve.io/v1beta1
+      kind: InferenceService
+      metadata:
+        name: any
+      spec:
+        predictor:
+          securityContext:
+            runAsUser: 1000690000
+            runAsGroup: 0
+            fsGroup: 1000690000

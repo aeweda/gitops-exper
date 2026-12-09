@@ -1,0 +1,15 @@
+# The prod namespace and its guardrails (deployed as namespace-prod).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - namespace.yaml
+  - ../../common
+patches:
+  # This environment's hostname on both routes.
+  - target:
+      kind: HTTPRoute
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: web.prod.localtest.me

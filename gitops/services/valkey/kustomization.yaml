@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  # The name gets a content hash, so editing valkey.conf rolls the pod.
+  - name: valkey-config
+    files:
+      - valkey.conf
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: gitops-lab
+    includeTemplates: true

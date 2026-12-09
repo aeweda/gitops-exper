@@ -1,0 +1,15 @@
+# The image versions running in prod. Kargo writes this file on every
+# promotion; nobody edits it by hand. It is a Component of
+# ../kustomization.yaml, so Kargo's rewrite touches nothing else.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+images:
+- name: ghcr.io/aeweda/gitops-exper/api
+  newTag: 1.3.0
+  digest: sha256:8aa462c668ff8c8b6dc745587f2e7d6bc282761159f2e5ac0591de1fcc5c99d1
+- name: ghcr.io/aeweda/gitops-exper/web
+  newTag: 1.3.0
+  digest: sha256:ff1e051c20516f0edb37b899e089eb28a16fae897e54a7ae1c25bbaab52f58d8
+- name: ghcr.io/aeweda/gitops-exper/worker
+  newTag: 1.3.0
+  digest: sha256:93bc37eac9933c81917730bb7155b8daf4259e3fae8fadfd8e9c396b35c5eeac

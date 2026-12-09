@@ -1,0 +1,57 @@
+# Local smoke test for the service images, run by ./smoke.sh. Every container
+# runs the way OpenShift's restricted SCC would run it: read-only root
+# filesystem, an arbitrary UID in group 0, no capabilities. /tmp is the only
+# writable path (an emptyDir in Kubernetes).
+#
+# Not a deployment: the Kubernetes manifests live under gitops/.
+name: gitops-lab-smoke
+
+x-hardened: &hardened
+  read_only: true
+  user: "1000690000:0"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+
+services:
+  valkey:
+    <<: *hardened
+    image: valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
+    # The services support a password (VALKEY_PASSWORD); this local test uses a
+    # throwaway one. The lab's clusters run Valkey without one, behind network policies.
+    command: ["valkey-server", "--requirepass", "smoke-test-only", "--save", "", "--appendonly", "no"]
+    tmpfs: [/tmp, /data]
+
+  api:
+    <<: *hardened
+    build:
+      context: api
+      args: { VERSION: smoke }
+    environment:
+      APP_ENV: smoke
+      VALKEY_ADDR: valkey:6379
+      VALKEY_PASSWORD: smoke-test-only
+    ports: ["127.0.0.1:${API_PORT:-18081}:8080"]
+
+  worker:
+    <<: *hardened
+    build:
+      context: worker
+      args: { VERSION: smoke }
+    environment:
+      APP_ENV: smoke
+      VALKEY_ADDR: valkey:6379
+      VALKEY_PASSWORD: smoke-test-only
+      WORK_DURATION: 200ms
+      RETRY_AFTER: 2s # short, so smoke.sh can watch retries happen
+    ports: ["127.0.0.1:${WORKER_PORT:-18082}:8080"]
+
+  web:
+    <<: *hardened
+    build:
+      context: web
+      args: { VERSION: smoke }
+    environment:
+      APP_ENV: smoke
+      API_UPSTREAM: http://api:8080
+    ports: ["127.0.0.1:${WEB_PORT:-18080}:8080"]

@@ -1,0 +1,27 @@
+# Weekly, grouped updates of the pinned actions, base images and Go modules.
+# Tool images in workflows and scripts/lint.sh are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/src/api, /src/web, /src/worker]
+    schedule:
+      interval: weekly
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directories: [/src/api, /src/web, /src/worker]
+    schedule:
+      interval: weekly
+    groups:
+      go-modules:
+        patterns: ["*"]

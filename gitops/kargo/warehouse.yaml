@@ -1,0 +1,30 @@
+# Watches GHCR for release tags (CI tags only scanned, signed images). Freight
+# needs all three images at the same version, so a half-published release waits.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: releases
+  namespace: gitops-lab
+spec:
+  # Kargo's UI Refresh button polls immediately.
+  interval: 2m
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/aeweda/gitops-exper/api
+        imageSelectionStrategy: SemVer
+        strictSemvers: true
+        discoveryLimit: 5
+    - image:
+        repoURL: ghcr.io/aeweda/gitops-exper/web
+        imageSelectionStrategy: SemVer
+        strictSemvers: true
+        discoveryLimit: 5
+    - image:
+        repoURL: ghcr.io/aeweda/gitops-exper/worker
+        imageSelectionStrategy: SemVer
+        strictSemvers: true
+        discoveryLimit: 5
+  freightCreationCriteria:
+    expression: >-
+      imageFrom('ghcr.io/aeweda/gitops-exper/api').Tag == imageFrom('ghcr.io/aeweda/gitops-exper/web').Tag &&
+      imageFrom('ghcr.io/aeweda/gitops-exper/api').Tag == imageFrom('ghcr.io/aeweda/gitops-exper/worker').Tag

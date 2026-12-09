@@ -1,0 +1,40 @@
+# Every promotion: write the Freight's images into environments/<stage>/images/,
+# commit and push to main (skipped if nothing changed), then sync <stage>.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote
+  namespace: gitops-lab
+spec:
+  vars:
+    - name: repoURL
+      value: https://github.com/aeweda/gitops-exper.git
+  steps:
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.repoURL }}
+        checkout:
+          - branch: main
+            path: ./repo
+    - uses: kustomize-set-image
+      as: images
+      config:
+        path: ./repo/gitops/environments/${{ ctx.stage }}/images
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./repo
+        message: |-
+          Promote ${{ ctx.stage }}
+
+          ${{ task.outputs.images.commitMessage }}
+    - uses: git-push
+      as: push
+      config:
+        path: ./repo
+    # No pinned revision: later promotions move main, and a pin would mark
+    # earlier Stages unhealthy.
+    - uses: argocd-update
+      config:
+        apps:
+          - name: ${{ ctx.stage }}

@@ -1,0 +1,20 @@
+# Argo CD, add-ons, and each environment's namespace and guardrails. It may create
+# cluster-wide objects, so only release-manager can sync it.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+spec:
+  description: Argo CD, the root app, platform add-ons and environment namespaces.
+  sourceRepos:
+    - https://github.com/aeweda/gitops-exper.git
+    - https://charts.jetstack.io
+    - https://kedacore.github.io/charts
+    - ghcr.io/akuity/kargo-charts
+    - ghcr.io/kserve/charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

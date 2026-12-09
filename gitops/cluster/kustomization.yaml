@@ -1,0 +1,8 @@
+# What root deploys: Argo CD's setup, the add-ons and this cluster's gateway.
+# k3d.yaml (not a manifest) creates the cluster itself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../argocd
+  - ../platform
+  - gateway-app.yaml

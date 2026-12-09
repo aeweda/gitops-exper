@@ -1,0 +1,293 @@
+# PRs and main: test, build and scan changed services, run the smoke test.
+# A release tag X.Y.Z (on main) also publishes: push -> scan -> sign -> SBOM ->
+# tag X.Y.Z last, so Kargo only ever sees checked images. Never writes to Git.
+name: build
+
+on:
+  push:
+    branches: [main]
+    # Path filters do not apply to tags: every release tag runs.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+    paths:
+      - "src/**"
+      - ".github/workflows/build.yaml"
+  # Every PR runs, so the `result` check is always reported and can be required.
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # One run at a time on main and tags; a newer PR run cancels the older.
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+  CRANE_IMAGE: gcr.io/go-containerregistry/crane:v0.22.1@sha256:1f968817b95790bed063f71175aa6b8ff879fa17064020415f3e18bb6e6a36e1
+  COSIGN_VERSION: v3.1.6
+
+jobs:
+  changes:
+    name: Pick services
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to find the last successful run on main
+    outputs:
+      services: ${{ steps.pick.outputs.services }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the services to build
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          all='["api","web","worker"]'
+          base=""
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            # Releases publish every service, only from a commit on main.
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main; nothing is published."
+              exit 1
+            fi
+            base=release
+          else
+            case "$EVENT" in
+              pull_request) base="$PR_BASE" ;;
+              push)
+                # Diff from the last fully built commit, so failed runs' changes still build.
+                base=$(gh run list --workflow build.yaml --branch main --status success \
+                  --limit 1 --json headSha --jq '.[0].headSha // ""') ;;
+            esac
+          fi
+
+          if [[ "$base" == release ]] || [[ -z "$base" ]] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            services="$all" # release tag, manual run, first run, or history rewritten
+          else
+            changed=$(git diff --name-only "$base" "$GITHUB_SHA")
+            if grep -qxF '.github/workflows/build.yaml' <<<"$changed"; then
+              services="$all"
+            else
+              # Tolerate only grep's "no match", never a real failure.
+              services=$({ grep -oE '^src/(api|web|worker)/' <<<"$changed" || true; } |
+                cut -d/ -f2 | sort -u | jq -Rcs 'split("\n") | map(select(. != ""))')
+            fi
+          fi
+          echo "services=$services" >>"$GITHUB_OUTPUT"
+          echo "Services to build: \`$services\`" >>"$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Verify ${{ matrix.service }}
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Unit tests (go vet, go test -race)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: src/${{ matrix.service }}
+          target: test
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,scope=${{ matrix.service }},mode=max
+
+      - name: Build for scanning (amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: src/${{ matrix.service }}
+          platforms: linux/amd64
+          load: true
+          tags: ci/${{ matrix.service }}:scan
+          cache-from: type=gha,scope=${{ matrix.service }}
+
+      - name: Scan for fixable HIGH or CRITICAL vulnerabilities
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+            image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 "ci/$SERVICE:scan"
+
+  smoke:
+    name: Smoke test (read-only, arbitrary UID, retries)
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run src/smoke.sh
+        run: src/smoke.sh
+
+  publish:
+    name: Publish ${{ matrix.service }}
+    needs: [changes, verify, smoke]
+    if: startsWith(github.ref, 'refs/tags/') && needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push to GHCR
+      id-token: write # keyless signing with this workflow's OIDC identity
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Name the image
+        id: name
+        env:
+          REPO: ${{ github.repository }}
+          SERVICE: ${{ matrix.service }}
+        run: |
+          # Registry paths must be lower case.
+          {
+            echo "image=ghcr.io/${REPO,,}/$SERVICE"
+            echo "short_sha=${GITHUB_SHA::7}"
+            echo "version=$GITHUB_REF_NAME"
+          } >>"$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest, no tag yet (amd64, arm64)
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: src/${{ matrix.service }}
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ github.ref_name }}
+          outputs: type=image,name=${{ steps.name.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: false # Syft's SBOM is attached below as a cosign attestation
+          cache-from: type=gha,scope=${{ matrix.service }}
+
+      - name: Scan the pushed image, both architectures
+        env:
+          REF: ${{ steps.name.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            echo "Scanning $platform"
+            docker run --rm --user "$(id -u):$(id -g)" \
+              -e DOCKER_CONFIG=/docker -v "$HOME/.docker:/docker:ro" -e TRIVY_CACHE_DIR=/tmp/trivy \
+              "$TRIVY_IMAGE" image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+              --exit-code 1 --platform "$platform" "$REF"
+          done
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+
+      - name: Sign (keyless)
+        env:
+          REF: ${{ steps.name.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$REF"
+
+      - name: Attach the SBOM as a signed attestation
+        env:
+          REF: ${{ steps.name.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          # Syft's image has no /tmp a non-root user can write to, hence the tmpfs.
+          docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:mode=1777 -e HOME=/tmp \
+            -e DOCKER_CONFIG=/docker -v "$HOME/.docker:/docker:ro" \
+            "$SYFT_IMAGE" --platform linux/amd64 -o spdx-json "$REF" >sbom.spdx.json
+          cosign attest --yes --type spdxjson --predicate sbom.spdx.json "$REF"
+
+      - name: Tag sha-<commit>, then the version
+        env:
+          REF: ${{ steps.name.outputs.image }}@${{ steps.build.outputs.digest }}
+          SHORT_SHA: ${{ steps.name.outputs.short_sha }}
+          VERSION: ${{ steps.name.outputs.version }}
+        run: |
+          # Tag the signed digest; the version tag Kargo watches goes last.
+          for tag in "sha-$SHORT_SHA" "$VERSION"; do
+            docker run --rm --user "$(id -u):$(id -g)" \
+              -e DOCKER_CONFIG=/docker -v "$HOME/.docker:/docker:ro" \
+              "$CRANE_IMAGE" tag "$REF" "$tag"
+          done
+
+      - name: Summary
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SHORT_SHA: ${{ steps.name.outputs.short_sha }}
+          VERSION: ${{ steps.name.outputs.version }}
+          IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+        run: |
+          # workflow_ref is "<owner>/<repo>/.github/workflows/build.yaml@refs/tags/X.Y.Z".
+          cat >>"$GITHUB_STEP_SUMMARY" <<EOF
+          ### \`$IMAGE\`
+
+          - Digest: \`$DIGEST\`
+          - Tags: \`sha-$SHORT_SHA\`, \`$VERSION\`
+
+          Check the signature and the SBOM:
+
+          \`\`\`sh
+          cosign verify $IMAGE@$DIGEST \\
+            --certificate-identity '$IDENTITY' \\
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          cosign verify-attestation --type spdxjson $IMAGE@$DIGEST \\
+            --certificate-identity '$IDENTITY' \\
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          \`\`\`
+          EOF
+
+  # One always-reported status, since skipped matrix jobs can't be required checks.
+  result:
+    name: Build result
+    if: always()
+    needs: [changes, verify, smoke, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail if any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [[ "$result" != success && "$result" != skipped ]]; then
+              echo "::error::A build job ended with '$result'."
+              exit 1
+            fi
+          done

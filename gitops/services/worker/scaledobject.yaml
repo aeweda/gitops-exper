@@ -1,0 +1,25 @@
+# KEDA scales the worker on the backlog: the jobs stream's length, five jobs per
+# worker. Finished jobs are deleted from the stream, so it holds exactly what
+# waits or is due a retry. Bounds here are staging's; each environment adds
+# Valkey's full address (KEDA's operator runs in its own namespace).
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+spec:
+  scaleTargetRef:
+    name: worker
+  minReplicaCount: 0
+  maxReplicaCount: 3
+  pollingInterval: 15
+  cooldownPeriod: 60
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+  triggers:
+    - type: redis-streams
+      metadata:
+        stream: jobs
+        streamLength: "5"

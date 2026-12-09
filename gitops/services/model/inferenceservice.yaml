@@ -1,0 +1,50 @@
+# model: Qwen2.5 0.5B Instruct (Apache 2.0), 4-bit, about 470 MiB, on CPU.
+# KServe's storage initializer downloads the file, pinned by commit, before the
+# server starts; api reaches it at http://model-predictor. KServe turns
+# autoScaling into a KEDA ScaledObject: more pods while they average more than
+# their CPU request. With a GPU, see docs/gpu-profile.md.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: model
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    serving.kserve.io/autoscalerClass: keda
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 3
+    autoScaling:
+      metrics:
+        - type: Resource
+          resource:
+            name: cpu
+            target:
+              type: Utilization
+              averageUtilization: 100
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    securityContext:
+      runAsNonRoot: true
+      # llama.cpp's image runs as root, so the pod names a non-root UID. On
+      # OpenShift, drop this line: restricted-v2 assigns one.
+      runAsUser: 65532
+      seccompProfile:
+        type: RuntimeDefault
+    model:
+      modelFormat:
+        name: gguf
+      runtime: llama-cpp
+      storageUri: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+      args: # added to the runtime's
+        - --model
+        - /mnt/models/qwen2.5-0.5b-instruct-q4_k_m.gguf
+        - --alias
+        - qwen2.5-0.5b-instruct
+      resources:
+        requests:
+          cpu: "1"
+          memory: 512Mi
+        limits:
+          cpu: "2"
+          memory: 1Gi

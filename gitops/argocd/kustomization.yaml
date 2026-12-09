@@ -1,0 +1,8 @@
+# Argo CD's own setup: projects, Argo CD managing itself, and the environments'
+# ApplicationSet. root.yaml is applied by bootstrap, not listed here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - projects
+  - argocd.yaml
+  - applicationset.yaml

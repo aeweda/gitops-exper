@@ -1,0 +1,41 @@
+# llama.cpp's server as a KServe runtime: any GGUF model on CPU, with an
+# OpenAI-compatible chat API on port 8080. The InferenceService names the model.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: llama-cpp
+spec:
+  supportedModelFormats:
+    - name: gguf
+      autoSelect: true
+  containers:
+    - name: kserve-container
+      image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1@sha256:274fd90110965ee3c3bf519894745d139eb537c2ea045225c86a9fec8601a21c
+      # Two conversations at once per pod, 2048 tokens each, on the 2 CPUs of
+      # its limit. llama.cpp wants each value as its own argument.
+      args:
+        - --parallel
+        - "2"
+        - --ctx-size
+        - "4096"
+        - --threads
+        - "2"
+        - --metrics
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+      readinessProbe: # 503 until the model is loaded
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 5
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 20
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

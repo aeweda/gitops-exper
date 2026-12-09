@@ -1,0 +1,27 @@
+# Prod workloads: like staging, plus a window closed to automated syncs, so prod
+# changes only through a promotion (a manual sync) or release-manager.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: prod
+spec:
+  description: Prod workloads. Manual sync only.
+  sourceRepos:
+    - https://github.com/aeweda/gitops-exper.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: prod
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+  syncWindows:
+    - kind: deny
+      schedule: "* * * * *"
+      duration: 24h
+      applications: ["*"]
+      manualSync: true

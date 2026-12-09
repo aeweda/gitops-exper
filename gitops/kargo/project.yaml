@@ -1,0 +1,26 @@
+# The project's namespace is declared here so it gets the restricted profile;
+# the label lets the Project adopt it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitops-lab
+  labels:
+    kargo.akuity.io/project: "true"
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: gitops-lab
+---
+# Only staging promotes on its own. UAT and prod wait for a person.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: gitops-lab
+  namespace: gitops-lab
+spec:
+  promotionPolicies:
+    - stageSelector:
+        name: staging
+      autoPromotionEnabled: true

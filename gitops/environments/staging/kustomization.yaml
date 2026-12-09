@@ -1,0 +1,58 @@
+# The services and the model, placed and sized for staging. Guardrails live in namespace/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+resources:
+  - ../../services/web
+  - ../../services/api
+  - ../../services/worker
+  - ../../services/valkey
+  - ../../services/model
+
+# Image versions: written by Kargo on every promotion.
+components:
+  - images
+
+configMapGenerator:
+  # worker.env overrides the base's config.env.
+  - name: worker-config
+    behavior: merge
+    envs:
+      - worker.env
+
+patches:
+  # KEDA reaches Valkey from its own namespace, so it needs the full address.
+  - target:
+      kind: ScaledObject
+      name: worker
+    patch: |-
+      - op: add
+        path: /spec/triggers/0/metadata/address
+        value: valkey.staging.svc.cluster.local:6379
+  # Every pod on staging's node, at lab-nonprod priority.
+  - target:
+      kind: Deployment
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: any
+      spec:
+        template:
+          spec:
+            nodeSelector:
+              lab.smartcube.io/env: staging
+            priorityClassName: lab-nonprod
+  # The model's pods too: KServe builds their Deployment from the InferenceService.
+  - target:
+      kind: InferenceService
+    patch: |-
+      apiVersion: serving.kserve.io/v1beta1
+      kind: InferenceService
+      metadata:
+        name: any
+      spec:
+        predictor:
+          nodeSelector:
+            lab.smartcube.io/env: staging
+          priorityClassName: lab-nonprod

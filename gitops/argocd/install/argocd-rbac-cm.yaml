@@ -1,0 +1,16 @@
+# Everyone can read; syncing is granted per project. Releases go through Kargo.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+data:
+  policy.default: role:readonly
+  policy.csv: |
+    # developer: syncs staging and UAT, never prod or the platform.
+    p, role:developer, applications, sync, staging/*, allow
+    p, role:developer, applications, sync, uat/*, allow
+    g, developer, role:developer
+
+    # release-manager: every action on every Application, prod included.
+    p, role:release-manager, applications, *, */*, allow
+    g, release-manager, role:release-manager

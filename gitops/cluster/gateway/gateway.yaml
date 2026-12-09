@@ -1,0 +1,64 @@
+# The lab's entry point: web.<env>.localtest.me (127.0.0.1), TLS from the lab CA.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+# A wildcard covers one label only, so each environment's subdomain is listed.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-wildcard
+  namespace: gateway
+spec:
+  secretName: lab-wildcard-tls
+  dnsNames:
+    - "*.localtest.me"
+    - "*.staging.localtest.me"
+    - "*.uat.localtest.me"
+    - "*.prod.localtest.me"
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: lab-ca
+---
+# Traefik's in-pod ports (host 80/443 map onto them). Only environment
+# namespaces may attach routes.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: lab
+  namespace: gateway
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: lab.smartcube.io/env
+                operator: Exists
+    - name: https
+      protocol: HTTPS
+      port: 8443
+      hostname: "*.localtest.me"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: lab-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: lab.smartcube.io/env
+                operator: Exists

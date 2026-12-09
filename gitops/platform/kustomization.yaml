@@ -1,0 +1,12 @@
+# Add-ons, one Application per file, installed in sync waves (each waits for
+# the one before to be Healthy):
+#   0  Argo CD, PriorityClasses   1  cert-manager, KEDA
+#   2  gateway, Kargo, KServe     3  environments, Kargo pipeline
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - priorityclasses.yaml
+  - cert-manager.yaml
+  - keda.yaml
+  - kargo.yaml
+  - kserve.yaml

@@ -1,0 +1,36 @@
+# Each environment's front door on the lab Gateway: HTTPS to web, and plain HTTP
+# redirected to HTTPS. Only web is exposed. Each environment's namespace/ sets
+# the hostname, web.<env>.localtest.me (which resolves to 127.0.0.1).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+spec:
+  parentRefs:
+    - name: lab
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - web.localtest.me
+  rules:
+    - backendRefs:
+        - name: web
+          port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web-redirect
+spec:
+  parentRefs:
+    - name: lab
+      namespace: gateway
+      sectionName: http
+  hostnames:
+    - web.localtest.me
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

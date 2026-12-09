@@ -1,0 +1,18 @@
+# Under memory pressure on a shared node, prod pods win.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-prod
+value: 1000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: Prod workloads.
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-nonprod
+value: 100
+globalDefault: false
+preemptionPolicy: Never
+description: Staging and UAT workloads. They never preempt anything.
