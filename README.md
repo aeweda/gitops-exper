@@ -7,21 +7,6 @@ images are private, and every credential comes from outside Git.
 
 ![Architecture](docs/diagrams/architecture.svg)
 
-**Contents**
-
-- [The brief, and where each part is answered](#the-brief-and-where-each-part-is-answered)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works): [environments](#1-three-environments-three-nodes) ·
-  [Argo CD](#2-argo-cd-one-root-four-waves) · [releases and promotion](#3-releases-and-promotion) ·
-  [configuration](#4-configuration-that-inherits) · [traffic and TLS](#5-traffic-and-tls) ·
-  [jobs and KEDA](#6-the-job-queue-and-keda) · [chat model](#7-the-chat-model-on-kserve) ·
-  [OpenShift](#8-openshift-compatibility)
-- [Security controls](#security-controls), each with a command that proves it
-- [Decision log](#decision-log)
-- [Out of scope and deferred](#out-of-scope-and-deferred)
-- [Assumptions](#assumptions) · [Repository map](#repository-map) · [Your own cluster](#your-own-cluster) ·
-  [How I built this](#how-i-built-this)
-
 ## The brief, and where each part is answered
 
 | The brief asked for                | What the lab does                                                                                                            | Where                                                   |
